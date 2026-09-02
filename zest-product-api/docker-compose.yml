@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: zest-product-db
+    environment:
+      MYSQL_DATABASE: productdb
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: zest-product-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/productdb
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      JWT_SECRET: change-this-in-real-environments-to-a-secret-of-at-least-32-chars
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:
